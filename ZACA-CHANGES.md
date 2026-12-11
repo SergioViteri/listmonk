@@ -301,6 +301,56 @@ delante. Si el asunto ya empieza por `[TEST]`, no se repite.
 
 ---
 
+## 6. Entrar con Authentik (OIDC) desde un host distinto de `app.root_url`
+
+Pedido por Sergio (11-dic-2026): el admin se entra con Authentik
+(`https://auth.zacatrus.com`) desde `https://listmonk.zacatrus.com`, solo por la VPN.
+Upstream arma la dirección de vuelta del OIDC con `app.root_url`
+(`{root_url}/auth/oidc`), pero nuestro `root_url` es `https://news.zacatrus.com`: es
+el que sale en los enlaces de los correos (baja, ver en el navegador), no se puede
+cambiar, y Caddy no sirve ahí ni `/auth/oidc` ni el admin.
+
+- Clave nueva **`security.oidc.redirect_url`**, que se lee del `config.toml` o de la
+  variable **`LISTMONK_security__oidc__redirect_url`**. Es la URL de vuelta completa,
+  tal cual está registrada en Authentik (modo estricto):
+  `https://listmonk.zacatrus.com/auth/oidc`. Si está vacía, lo de upstream
+  (`{root_url}/auth/oidc`): **sin ponerla no cambia nada**.
+- No vive en los ajustes de la BD (el `security.oidc` de `models.Settings` no la
+  tiene), así que guardar los ajustes desde el panel no la pisa: los ajustes de la BD
+  se cargan después del entorno, pero se fusionan clave a clave (test
+  `TestZacaOIDCRedirectURLFromEnvSurvivesDBSettings`).
+- **Cookie de sesión y salto final a `/admin`: no hace falta tocar nada.** Las dos
+  cookies del flujo (`nonce`, que pone la página de login, y la de sesión) se ponen
+  sin `Domain`, o sea para el host en el que está el navegador; y el salto final es
+  relativo (`utils.SanitizeURI(state.Next)` se queda solo con la ruta). Con la vuelta
+  en `listmonk.zacatrus.com`, la sesión queda en `listmonk.zacatrus.com` y el salto va
+  a su `/admin`, sea cual sea `root_url`.
+- **Condición:** el login con Authentik tiene que empezar en el mismo host que
+  `redirect_url`, porque la cookie `nonce` se pone en el host de la página de login.
+  Desde la dirección vieja (`fleet.tail5944c.ts.net`) el botón de Authentik vuelve a
+  `listmonk.zacatrus.com` sin esa cookie y da «petición no válida» (reintentar desde
+  ahí ya funciona). La contraseña sigue valiendo en las dos direcciones, y los
+  usuarios API no cambian.
+- Detalle conocido: la pantalla Ajustes → Seguridad sigue enseñando como «URL de
+  redirección» `{root_url}/auth/oidc` (lo calcula el frontend de upstream). La que
+  vale es `redirect_url`.
+
+### Fichero NUEVO
+- **`internal/auth/oidc_zaca.go`** — `ZacaOIDCRedirectURL(rootURL, redirectURL)`.
+  Va en `internal/auth` y no en `cmd/` para poder probarla (el paquete `main` lee la
+  config en `init()` y no admite tests).
+- **`internal/auth/oidc_zaca_test.go`** — con y sin `redirect_url`; que la variable
+  de entorno sobrevive a los ajustes de la BD; y una vuelta OIDC completa contra un
+  proveedor falso (`httptest`): el `redirect_uri` que recibe el proveedor es
+  `redirect_url` tanto al pedir el login como al canjear el código (Authentik lo
+  comprueba en los dos).
+
+### Hunk mínimo en upstream
+- **`cmd/init.go`** — `initAuth`: `RedirectURL: auth.ZacaOIDCRedirectURL(...)` en vez
+  del `fmt.Sprintf` con `app.root_url` (una línea).
+
+---
+
 ## Verificación
 
 1. Local (`make run`): suscriptores con `attribs {"lang":"fr"}` / `{"lang":"es"}` →
@@ -324,3 +374,9 @@ delante. Si el asunto ya empieza por `[TEST]`, no se repite.
 7. «[TEST]» en las pruebas: la función se prueba aparte (el paquete `main` lee la
    config en `init()` y no admite tests); tras desplegar, una prueba desde el panel
    llega con `[TEST] ` delante y la campaña real sale con su asunto.
+8. Authentik desde otro host: `go test ./internal/auth/` (con y sin `redirect_url`,
+   entorno + ajustes de la BD, y vuelta OIDC completa contra un proveedor falso). Con
+   la función devolviendo lo de upstream, los tres tests fallan. Sin Postgres ni
+   Docker en la máquina de desarrollo no se ha podido arrancar el binario completo ni
+   construir la imagen; el login real se comprueba tras desplegar, entrando en
+   `https://listmonk.zacatrus.com` con el botón de Authentik.
