@@ -376,7 +376,12 @@ cambiar, y Caddy no sirve ahí ni `/auth/oidc` ni el admin.
    llega con `[TEST] ` delante y la campaña real sale con su asunto.
 8. Authentik desde otro host: `go test ./internal/auth/` (con y sin `redirect_url`,
    entorno + ajustes de la BD, y vuelta OIDC completa contra un proveedor falso). Con
-   la función devolviendo lo de upstream, los tres tests fallan. Sin Postgres ni
-   Docker en la máquina de desarrollo no se ha podido arrancar el binario completo ni
-   construir la imagen; el login real se comprueba tras desplegar, entrando en
-   `https://listmonk.zacatrus.com` con el botón de Authentik.
+   la función devolviendo lo de upstream, los tres tests fallan. Además, el binario
+   completo contra un Postgres temporal y un proveedor OIDC falso con vuelta estricta,
+   `root_url=https://news.zacatrus.com` y la variable apuntando a
+   `listmonk.zacatrus.com`: login → proveedor → `/auth/oidc` → `302 /admin` → `200`, la
+   cookie `session` queda en `listmonk.zacatrus.com` y `/api/profile` devuelve el
+   usuario. Empezando desde la dirección vieja: «Invalid auth request» (la condición de
+   arriba). Contraseña: entra en las dos direcciones. Sin la variable: la vuelta es
+   `https://news.zacatrus.com/auth/oidc`, como en upstream. No probado aquí: la imagen
+   con `Dockerfile.zaca` (sin acceso a Docker) ni el login contra el Authentik real.
