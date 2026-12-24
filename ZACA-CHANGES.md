@@ -373,6 +373,9 @@ cambiar, y Caddy no sirve ahí ni `/auth/oidc` ni el admin.
    cuadran, la búsqueda por nombre funciona; desmarcada: 122. «Seleccionar todas» +
    borrar con la casilla marcada deja intactas las 30 ocultas. Preheader y páginas
    públicas ES/FR sin cambios.
+   Con la serie FR (`bienvenue-auto`), base temporal con 25 ES + 25 FR automáticas y
+   17 más: marcada, 17 (antes 42); desmarcada, todas; «seleccionar todas» + borrar
+   deja intactas las 50 automáticas (antes se llevaba las 25 FR).
 7. «[TEST]» en las pruebas: la función se prueba aparte (el paquete `main` lee la
    config en `init()` y no admite tests); tras desplegar, una prueba desde el panel
    llega con `[TEST] ` delante y la campaña real sale con su asunto.
