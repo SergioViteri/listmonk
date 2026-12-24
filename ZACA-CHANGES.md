@@ -233,6 +233,8 @@ La bienvenida automática de la Newsletter ES (desde el 11-nov-2026) crea **una
 campaña nueva por cada grupo de altas** (listmonk no reenvía una campaña ni tiene
 envíos automáticos): unas 4 al día, hasta 16 con las bienvenidas 2/4 a 4/4. Esas
 campañas llevan la etiqueta `bienvenida-auto` y saturan la pantalla de campañas.
+La serie francesa hace lo mismo con la etiqueta `bienvenue-auto`. Son dos
+etiquetas a propósito: el reloj `bienvenida-envio` separa las series por ellas.
 Borrarlas rompería el enlace de baja de los correos ya enviados y sus
 estadísticas, así que se **ocultan, no se tocan**.
 
@@ -252,8 +254,8 @@ estadísticas, así que se **ocultan, no se tocan**.
   ids; sin cubrirlo, con la casilla marcada se llevaría por delante también las
   ocultas. Por eso el `DELETE` por consulta respeta el mismo `exclude_tag` (el
   panel lo manda). El borrado por ids no lo mira: lo que se marca a mano se borra.
-- La etiqueta oculta está fija en `frontend/src/zaca/hideAutoCampaigns.js`
-  (`AUTO_TAG`). Para ocultar otra, se cambia ahí.
+- Las etiquetas ocultas están fijas en `frontend/src/zaca/hideAutoCampaigns.js`
+  (`AUTO_TAGS`: `bienvenida-auto` y `bienvenue-auto`). Para ocultar otra, se añade ahí.
 - Ojo con `tags` NULL: hay campañas sin etiquetas (en la copia de prod, 16 de 91).
   La condición SQL usa `COALESCE(tags, '{}')`; sin él, `NOT (x && NULL)` es NULL y
   esas campañas desaparecerían del listado.
