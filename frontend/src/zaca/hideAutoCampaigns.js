@@ -1,11 +1,11 @@
 // Zaca: casilla «Ocultar envíos automáticos» de la pantalla de campañas.
 //
 // Las bienvenidas automáticas generan una campaña nueva por cada grupo de
-// altas (llevan la etiqueta AUTO_TAG) y saturan el listado. La casilla va
-// marcada por defecto y pide al servidor que las excluya (GET/DELETE
-// /api/campaigns?exclude_tag=...), de modo que el total y la paginación
-// cuadran. Su estado se recuerda en el navegador.
-const AUTO_TAG = 'bienvenida-auto';
+// altas (llevan una de las etiquetas AUTO_TAGS: la serie ES y la FR) y saturan
+// el listado. La casilla va marcada por defecto y pide al servidor que las
+// excluya (GET/DELETE /api/campaigns?exclude_tag=a&exclude_tag=b), de modo que
+// el total y la paginación cuadran. Su estado se recuerda en el navegador.
+const AUTO_TAGS = ['bienvenida-auto', 'bienvenue-auto'];
 const STORAGE_KEY = 'zaca.campaigns.hideAuto';
 
 function loadHideAuto() {
@@ -35,7 +35,7 @@ export default {
   methods: {
     // Parámetros extra para las llamadas a /api/campaigns (listado y borrado por consulta).
     zacaExcludeParams() {
-      return this.hideAuto ? { exclude_tag: AUTO_TAG } : {};
+      return this.hideAuto ? { exclude_tag: AUTO_TAGS } : {};
     },
 
     onHideAutoChange(v) {
